@@ -67,6 +67,8 @@ In your Railway service, set:
 
 You can skip the provider/platform variables and add everything later from the dashboard's **API Keys** and **Channels** pages — the container starts either way and tells you what's missing in the logs.
 
+Do **not** run `hermes setup` inside the container to paste keys. Upstream's setup wizard uses hidden `getpass` input; on Linux (including this Debian image) pasting an API key often freezes the TTY ([#15768](https://github.com/NousResearch/hermes-agent/issues/15768), closed won't-fix). Prefer Railway variables or the dashboard — no interactive paste required.
+
 ### 3. Attach a volume
 
 Attach a Railway volume mounted at **`/opt/data`** (this is Hermes' home: `.env`, `config.yaml`, `sessions/`, `memories/`, `skills/`). 10 GB is plenty.
@@ -167,6 +169,7 @@ Agent state lives on the volume, so upgrades keep config, sessions, and memory. 
 - **Dashboard won't load** — check that a volume is mounted at `/opt/data` and that the deploy logs don't show the auth-gate startup error (set a password provider — this template does it automatically).
 - **Gateway up but no replies** — verify the platform token, that your user ID is in `*_ALLOWED_USERS`, and provider keys exist (dashboard → API Keys).
 - **First message fails** — no LLM provider configured yet; add one via Railway variables or the API Keys page.
+- **Can't paste an API key in `hermes setup`** — known Linux CLI issue ([#15768](https://github.com/NousResearch/hermes-agent/issues/15768)); don't use the setup wizard. Set `OPENROUTER_API_KEY` (or another provider) as a Railway variable, or paste the key in the dashboard **API Keys** page. Switching distro/VM does not fix it.
 - **Slow first deploy** — the image is ~1 GB; subsequent deploys reuse Railway's cache.
 
 ## Resources
